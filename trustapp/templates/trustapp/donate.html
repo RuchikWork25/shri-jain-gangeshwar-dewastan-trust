@@ -1,0 +1,184 @@
+{% extends 'trustapp/base.html' %}
+{% block title %}Donate | Shri Jain Gangeshwar Devasthan Trust{% endblock %}
+{% block content %}
+<header class="mb-4">
+    <h1 class="text-trust">Donate / देणगी</h1>
+    <p class="text-muted">Thank you for supporting the trust. / ट्रस्टला सहकार्य केल्याबद्दल धन्यवाद.</p>
+</header>
+
+<div class="row g-4">
+    <section class="col-lg-5">
+        <div class="card border-warning h-100">
+            <div class="card-header bg-warning fw-semibold">Secure payment / सुरक्षित देयक</div>
+            <div class="card-body">
+                <p>Choose from the payment methods enabled for the trust's Razorpay account, such as UPI, cards and netbanking.</p>
+                <p>UPI intent is available on supported mobile devices. Razorpay Checkout can show a dynamic, single-use UPI QR code on desktop.</p>
+                <p>ट्रस्टच्या Razorpay खात्यात उपलब्ध UPI, कार्ड आणि नेटबँकिंग पर्यायांमधून निवडा. डेस्कटॉपवर UPI QR कोड दिसू शकतो.</p>
+                <hr>
+                <p class="small text-muted mb-0">Your full PAN is used only to prepare the receipt. It is not saved in the trust database. The receipt shows only the last four PAN characters.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="col-lg-7">
+        <div class="card">
+            <div class="card-header text-white fw-semibold" style="background:#174b3a">Donor details / देणगीदाराची माहिती</div>
+            <div class="card-body">
+                <p class="small text-muted">After entering your details, Razorpay Checkout will open. The donation is recorded only after the server confirms the captured payment.</p>
+                <div id="payment-feedback" class="alert d-none" role="status" aria-live="polite"></div>
+                <form id="donation-form" method="post" novalidate
+                      data-create-url="{% url 'create_donation_order' %}"
+                      data-verify-url="{% url 'verify_donation_payment' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.donor_name.id_for_label }}">Donor name / देणगीदाराचे नाव *</label>
+                        {{ form.donor_name }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.phone.id_for_label }}">Mobile / मोबाइल *</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.email.id_for_label }}">Email for PDF receipt / पावतीसाठी ईमेल *</label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.pan_number.id_for_label }}">PAN / पॅन *</label>
+                        {{ form.pan_number }}
+                        <div class="form-text">PAN is not stored. Only its last four characters are kept temporarily until the receipt email is delivered.</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.amount.id_for_label }}">Amount (INR) / रक्कम *</label>
+                            {{ form.amount }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="{{ form.purpose.id_for_label }}">Purpose / उद्देश *</label>
+                            {{ form.purpose }}
+                        </div>
+                    </div>
+                    <button id="pay-button" type="submit" class="btn btn-trust w-100">
+                        Pay securely with Razorpay / Razorpay द्वारे सुरक्षित देयक
+                    </button>
+                </form>
+                <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                <script>
+                    (function () {
+                        const form = document.getElementById("donation-form");
+                        const button = document.getElementById("pay-button");
+                        const feedback = document.getElementById("payment-feedback");
+                        const csrfToken = form.querySelector("[name=csrfmiddlewaretoken]").value;
+
+                        function showMessage(message, isError) {
+                            feedback.textContent = message;
+                            feedback.className = isError
+                                ? "alert alert-danger"
+                                : "alert alert-success";
+                        }
+
+                        form.addEventListener("submit", async function (event) {
+                            event.preventDefault();
+                            if (!window.Razorpay) {
+                                showMessage("Razorpay Checkout could not load. Check your connection and try again.", true);
+                                return;
+                            }
+
+                            button.disabled = true;
+                            feedback.className = "alert alert-info";
+                            feedback.textContent = "Creating secure payment order…";
+                            let checkoutOpened = false;
+                            let verificationInProgress = false;
+                            try {
+                                const orderResponse = await fetch(form.dataset.createUrl, {
+                                    method: "POST",
+                                    headers: { "X-CSRFToken": csrfToken },
+                                    body: new FormData(form),
+                                    credentials: "same-origin"
+                                });
+                                const order = await orderResponse.json();
+                                if (!orderResponse.ok) {
+                                    const fieldErrors = order.fields
+                                        ? Object.values(order.fields).flat().join(" ")
+                                        : "";
+                                    throw new Error(fieldErrors || order.error || "Could not start payment.");
+                                }
+
+                                const checkout = new Razorpay({
+                                    key: order.key,
+                                    amount: order.amount,
+                                    currency: order.currency,
+                                    name: order.name,
+                                    description: order.description,
+                                    order_id: order.order_id,
+                                    modal: {
+                                        ondismiss: function () {
+                                            if (!verificationInProgress) {
+                                                button.disabled = false;
+                                                showMessage("Checkout closed. If you completed payment, wait for the email receipt before trying again.", true);
+                                            }
+                                        }
+                                    },
+                                    prefill: {
+                                        name: order.donor_name,
+                                        email: order.email,
+                                        contact: order.phone
+                                    },
+                                    theme: { color: "#174b3a" },
+                                    handler: async function (payment) {
+                                        verificationInProgress = true;
+                                        feedback.className = "alert alert-info";
+                                        feedback.textContent = "Verifying payment and preparing your receipt…";
+                                        try {
+                                            const verifyResponse = await fetch(form.dataset.verifyUrl, {
+                                                method: "POST",
+                                                headers: {
+                                                    "Content-Type": "application/json",
+                                                    "X-CSRFToken": csrfToken
+                                                },
+                                                body: JSON.stringify(payment),
+                                                credentials: "same-origin"
+                                            });
+                                            const result = await verifyResponse.json();
+                                            if (!verifyResponse.ok) {
+                                                throw new Error(result.error || "Payment confirmation is pending.");
+                                            }
+                                            showMessage(result.message, !result.receipt_email_sent);
+                                            if (result.receipt_email_sent) {
+                                                form.reset();
+                                            }
+                                        } catch (error) {
+                                            showMessage(
+                                                error.message + " Do not pay again until you check your email or contact the trust.",
+                                                true
+                                            );
+                                        } finally {
+                                            verificationInProgress = false;
+                                            button.disabled = false;
+                                        }
+                                    }
+                                });
+
+                                checkout.on("payment.failed", function () {
+                                    showMessage("Payment was not completed. You can try again.", true);
+                                    button.disabled = false;
+                                });
+                                checkout.open();
+                                checkoutOpened = true;
+                                feedback.textContent = "Complete your payment in Razorpay Checkout.";
+                            } catch (error) {
+                                showMessage(error.message || "Could not start payment.", true);
+                            } finally {
+                                if (!checkoutOpened) {
+                                    button.disabled = false;
+                                }
+                            }
+                        });
+                    })();
+                </script>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

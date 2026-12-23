@@ -1,0 +1,59 @@
+{% extends 'trustapp/base.html' %}
+{% block title %}Home | Shri Jain Gangeshwar Devasthan Trust{% endblock %}
+{% block content %}
+<section class="hero rounded-4 p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <p class="text-warning fw-semibold mb-2">ॐ नमः सिद्धेभ्यः</p>
+            <h1 class="display-5 fw-bold">श्री जैन गांगेश्वर देवस्थान ट्रस्ट</h1>
+            <p class="fs-4">Shri Jain Gangeshwar Devasthan Trust</p>
+            <p class="lead">Temple information, community updates and seva details — all in one place.<br>मंदिराची माहिती, समाजासाठीच्या सूचना आणि सेवेचे तपशील — एकाच ठिकाणी.</p>
+            <a class="btn btn-warning btn-lg text-dark fw-semibold me-2" href="{% url 'donate' %}">Support the Trust / देणगी द्या</a>
+            <a class="btn btn-outline-light btn-lg mt-2 mt-sm-0" href="{% url 'about' %}">About us / आमच्याबद्दल</a>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 text-trust">Darshan Timings / दर्शन वेळ</h2>
+                    {% if trust and trust.morning_darshan or trust and trust.evening_darshan %}
+                        {% if trust.morning_darshan %}<p class="mb-2"><strong>Morning / सकाळ:</strong> {{ trust.morning_darshan }}</p>{% endif %}
+                        {% if trust.evening_darshan %}<p class="mb-0"><strong>Evening / संध्याकाळ:</strong> {{ trust.evening_darshan }}</p>{% endif %}
+                    {% else %}
+                        <p class="mb-0 text-muted">Please contact the trust office to confirm current timings.<br>दर्शनाच्या वेळेसाठी कृपया ट्रस्ट कार्यालयाशी संपर्क साधा.</p>
+                    {% endif %}
+                    {% if trust and trust.phone %}<p class="mt-3 mb-0"><strong>Phone:</strong> <a href="tel:{{ trust.phone }}">{{ trust.phone }}</a></p>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <section class="col-lg-8">
+        <h2 class="h3 text-trust">Latest Announcements / ताज्या सूचना</h2>
+        <hr>
+        {% for item in announcements %}
+            <article class="card mb-3">
+                <div class="card-body">
+                    <h3 class="h5 card-title">{{ item.title }}</h3>
+                    <p class="card-text">{{ item.content|linebreaksbr }}</p>
+                    <small class="text-muted">{{ item.date_posted|date:"j M Y, g:i A" }}</small>
+                </div>
+            </article>
+        {% empty %}
+            <p class="text-muted">No announcements at the moment. / सध्या कोणतीही सूचना नाही.</p>
+        {% endfor %}
+    </section>
+    <aside class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 text-trust">Visit / भेट द्या</h2>
+                {% if trust and trust.address %}<p>{{ trust.address|linebreaksbr }}</p>{% else %}<p class="text-muted">Address details will be updated by the trust.<br>पत्ता ट्रस्टकडून अद्ययावत केला जाईल.</p>{% endif %}
+                {% if trust and trust.email %}<p class="mb-2"><a href="mailto:{{ trust.email }}">{{ trust.email }}</a></p>{% endif %}
+                {% if trust and trust.phone %}<p class="mb-0"><a href="tel:{{ trust.phone }}">{{ trust.phone }}</a></p>{% endif %}
+                <a class="btn btn-trust mt-3" href="{% url 'sevas' %}">View Sevas / सेवा पहा</a>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

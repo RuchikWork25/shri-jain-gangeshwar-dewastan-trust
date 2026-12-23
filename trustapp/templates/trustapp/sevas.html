@@ -1,0 +1,29 @@
+{% extends 'trustapp/base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="text-trust">Sevas & Poojas / सेवा व पूजा</h1>
+    <p class="text-muted">Explore available temple sevas, timings, and offerings.<br>उपलब्ध मंदिर सेवा, वेळा आणि अर्पणाची माहिती.</p>
+</div>
+
+<div class="row">
+    {% for seva in sevas %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ seva.name }}</h5>
+                    <p class="card-text">{{ seva.description }}</p>
+                    <p class="mb-1"><strong>Timing / वेळ:</strong> {{ seva.timing }}</p>
+                    <p class="mb-0"><strong>Offering / अर्पण:</strong> ₹{{ seva.price }}</p>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No sevas have been added yet. / अद्याप सेवा जोडलेल्या नाहीत.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

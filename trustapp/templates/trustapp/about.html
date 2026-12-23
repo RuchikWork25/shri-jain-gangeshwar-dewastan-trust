@@ -1,0 +1,32 @@
+{% extends 'trustapp/base.html' %}
+{% block title %}About | Shri Jain Gangeshwar Devasthan Trust{% endblock %}
+{% block content %}
+<header class="p-4 p-md-5 mb-4 rounded-4 bg-white shadow-sm">
+    <h1 class="display-6 fw-bold text-trust">About the Trust / ट्रस्टबद्दल</h1>
+    <p class="lead mb-0">श्री जैन गांगेश्वर देवस्थान ट्रस्ट<br>Shri Jain Gangeshwar Devasthan Trust</p>
+</header>
+
+<div class="row g-4">
+    <section class="col-lg-7">
+        <h2 class="h4 text-trust">Our purpose / आमचे ध्येय</h2>
+        <p>The trust works to care for the temple, support its religious and community activities, and preserve its traditions for future generations.</p>
+        <p>मंदिराची देखभाल करणे, धार्मिक व सामाजिक उपक्रमांना सहकार्य करणे आणि परंपरा पुढील पिढ्यांसाठी जतन करणे हे ट्रस्टचे उद्दिष्ट आहे.</p>
+        <p>Trust announcements and seva information are published on this website. Donations submitted online are recorded as pending until the trust verifies the payment.</p>
+        <p>ट्रस्टच्या सूचना आणि सेवेची माहिती या संकेतस्थळावर दिली जाते. ऑनलाइन नोंदवलेली देणगी ट्रस्टकडून पडताळणी होईपर्यंत प्रलंबित राहते.</p>
+    </section>
+    <aside class="col-lg-5">
+        <div class="card">
+            <div class="card-header text-white" style="background:#174b3a">Trust Office / ट्रस्ट कार्यालय</div>
+            <div class="card-body">
+                {% if trust and trust.address %}<p><strong>Address / पत्ता:</strong><br>{{ trust.address|linebreaksbr }}</p>{% endif %}
+                {% if trust and trust.phone %}<p><strong>Phone / दूरध्वनी:</strong><br><a href="tel:{{ trust.phone }}">{{ trust.phone }}</a></p>{% endif %}
+                {% if trust and trust.email %}<p><strong>Email / ईमेल:</strong><br><a href="mailto:{{ trust.email }}">{{ trust.email }}</a></p>{% endif %}
+                {% if trust and trust.registration_no %}<p class="mb-0"><strong>Registration / नोंदणी:</strong> {{ trust.registration_no }}</p>{% endif %}
+                {% if not trust or not trust.address and not trust.phone and not trust.email %}
+                    <p class="text-muted mb-0">Contact details will be published here when provided by the trust.<br>ट्रस्टकडून संपर्क तपशील मिळाल्यावर येथे प्रसिद्ध केले जातील.</p>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

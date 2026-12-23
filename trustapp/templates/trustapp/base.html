@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Official website of Shri Jain Gangeshwar Devasthan Trust. Temple information, sevas, announcements and donations.">
+    <title>{% block title %}Shri Jain Gangeshwar Devasthan Trust{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --trust-green: #174b3a; --trust-gold: #d7a43b; }
+        body { background: #faf9f5; color: #242820; }
+        .navbar-trust { background: var(--trust-green); }
+        .navbar-brand { white-space: normal; }
+        .hero { background: linear-gradient(120deg, #174b3a, #28644e); color: white; }
+        .text-trust { color: var(--trust-green); }
+        .btn-trust { background: var(--trust-green); color: white; }
+        .btn-trust:hover { background: #103729; color: white; }
+        .card { border-color: #e8e3d8; }
+        footer { border-top: 3px solid var(--trust-gold); }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-trust">
+        <div class="container">
+            <a class="navbar-brand fw-semibold" href="{% url 'home' %}">श्री जैन गांगेश्वर देवस्थान ट्रस्ट<br><small class="fw-normal">Shri Jain Gangeshwar Devasthan Trust</small></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#trustNav" aria-controls="trustNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="trustNav">
+                <div class="navbar-nav ms-auto align-items-lg-center">
+                    <a class="nav-link" href="{% url 'home' %}">Home / मुख्यपृष्ठ</a>
+                    <a class="nav-link" href="{% url 'about' %}">About / परिचय</a>
+                    <a class="nav-link" href="{% url 'sevas' %}">Sevas / सेवा</a>
+                    <a class="nav-link" href="{% url 'gallery' %}">Gallery / छायाचित्रे</a>
+                    <a class="nav-link" href="{% url 'donate' %}">Donate / देणगी</a>
+                    {% if request.user.is_staff %}
+                        <a class="nav-link" href="{% url 'management' %}">Management / व्यवस्थापन</a>
+                    {% endif %}
+                    <a class="btn btn-warning btn-sm text-dark ms-lg-2 my-2 my-lg-0" href="/admin/">Trust Admin / विश्वस्त प्रवेश</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center py-4 bg-white mt-5">
+        <div class="container">
+            <p class="mb-1">© {% now "Y" %} Shri Jain Gangeshwar Devasthan Trust</p>
+            <small class="text-muted">श्री जैन गांगेश्वर देवस्थान ट्रस्ट</small>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends 'trustapp/base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="text-trust">Temple Gallery / मंदिर छायाचित्रे</h1>
+    <p class="text-muted">Glimpses of darshan, festivals, and trust activities.<br>दर्शन, उत्सव आणि ट्रस्टच्या उपक्रमांची झलक.</p>
+</div>
+
+<div class="row">
+    {% for photo in photos %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <img src="{{ photo.image_url }}" class="card-img-top" alt="{{ photo.title }}" style="height: 220px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ photo.title }}</h5>
+                    {% if photo.description %}
+                        <p class="card-text text-muted">{{ photo.description }}</p>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No photos have been added yet. / अद्याप छायाचित्रे जोडलेली नाहीत.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
